@@ -144,22 +144,6 @@ class PaymentRecord {
   final DateTime date;
 }
 
-class LoanRecord {
-  LoanRecord({
-    required this.customer,
-    required this.phoneModel,
-    required this.agreedPrice,
-    required this.deposit,
-  }) : balance = agreedPrice - deposit;
-
-  final Customer customer;
-  final String phoneModel;
-  final double agreedPrice;
-  final double deposit;
-  double balance;
-  final List<PaymentRecord> payments = [];
-}
-
 class InstalmentRecord {
   InstalmentRecord({
     required this.customer,
@@ -197,7 +181,6 @@ class SalesRecord {
 class BusinessStore extends ChangeNotifier {
   final List<Product> products = [];
   final List<Customer> customers = [];
-  final List<LoanRecord> loans = [];
   final List<InstalmentRecord> instalments = [];
   final List<SalesRecord> sales = [];
 
@@ -240,12 +223,7 @@ class BusinessStore extends ChangeNotifier {
     customers.add(customer);
     notifyListeners();
   }
-
-  void addLoan(LoanRecord loan) {
-    loans.add(loan);
-    notifyListeners();
-  }
-
+  
   void addInstalment(InstalmentRecord instalment) {
     instalments.add(instalment);
     notifyListeners();
@@ -259,16 +237,7 @@ class BusinessStore extends ChangeNotifier {
     sales.add(sale);
     notifyListeners();
   }
-
-  void addLoanPayment(LoanRecord loan, double amount) {
-    loan.balance =
-        (loan.balance - amount).clamp(0, double.infinity).toDouble();
-    loan.payments.add(
-      PaymentRecord(amount: amount, date: DateTime.now()),
-    );
-    notifyListeners();
-  }
-
+  
   void addInstalmentPayment(InstalmentRecord item, double amount) {
     item.balance =
         (item.balance - amount).clamp(0, double.infinity).toDouble();
@@ -440,9 +409,7 @@ class MobileShopScreen extends StatelessWidget {
       _MenuItem('Sales Management', 'Rekodi mauzo ya simu', Icons.point_of_sale,
           () => _open(context, SalesScreen(store: store))),
       _MenuItem('Customer Management', 'Hifadhi wateja', Icons.people,
-          () => _open(context, CustomersScreen(store: store))),
-      _MenuItem('Phone Loan Management', 'Mikopo na malipo ya wateja', Icons.account_balance_wallet,
-          () => _open(context, LoansScreen(store: store))),
+          () => _open(context, CustomersScreen(store: store))), 
       _MenuItem('Phone Instalment', 'Lipa kidogo kidogo; simu hutolewa baada ya malipo yote', Icons.payments,
           () => _open(context, InstalmentsScreen(store: store))),
       _MenuItem('Reports & Analytics', 'Muhtasari wa biashara', Icons.bar_chart,
@@ -933,126 +900,6 @@ final sale = await showDialog<SalesRecord>(
 );  
 if (sale != null) widget.store.addSale(sale);
 
-}
-}
-
-class LoansScreen extends StatefulWidget {
-const LoansScreen({super.key, required this.store});
-final BusinessStore store;
-
-@override
-State<LoansScreen> createState() => _LoansScreenState();
-}
-
-class _LoansScreenState extends State<LoansScreen> {
-@override
-Widget build(BuildContext context) {
-return Scaffold(
-appBar: AppBar(title: const Text('Phone Loan Management')),
-floatingActionButton: FloatingActionButton.extended(
-backgroundColor: brandRed,
-foregroundColor: Colors.white,
-onPressed: _addLoan,
-icon: const Icon(Icons.add),
-label: const Text('Sajili mkopo'),
-),
-body: AnimatedBuilder(
-animation: widget.store,
-builder: (context, _) => widget.store.loans.isEmpty
-? const EmptyState(icon: Icons.account_balance_wallet, text: 'Bado hakuna mikopo iliyosajiliwa.')
-: ListView.builder(
-padding: const EdgeInsets.fromLTRB(12, 12, 12, 90),
-itemCount: widget.store.loans.length,
-itemBuilder: (context, i) {
-final loan = widget.store.loans[i];
-return Card(child: Padding(
-padding: const EdgeInsets.all(8),
-child: ListTile(
-title: Text('${loan.customer.name} • ${loan.phoneModel}', style: const TextStyle(fontWeight: FontWeight.bold)),
-subtitle: Text('Bei ya mteja: ${money(loan.agreedPrice)}\nKianzio: ${money(loan.deposit)} • Salio: ${money(loan.balance)}'),
-isThreeLine: true,
-trailing: IconButton(
-icon: const Icon(Icons.add_card, color: brandRed),
-tooltip: 'Rekodi malipo',
-onPressed: () => _recordPayment(loan),
-),
-),
-));
-},
-),
-),
-);
-}
-
-Future<void> _addLoan() async {
-final formKey = GlobalKey<FormState>();
-final name = TextEditingController();
-final phone = TextEditingController();
-final model = TextEditingController();
-final price = TextEditingController();
-final deposit = TextEditingController(text: '0');
-
-final loan = await showDialog<LoanRecord>(  
-  context: context,  
-  builder: (ctx) => AlertDialog(  
-    title: const Text('Sajili mkopo wa simu'),  
-    content: SizedBox(width: 420, child: Form(  
-      key: formKey,  
-      child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [  
-        field(name, 'Jina la mteja'),  
-        field(phone, 'Namba ya simu'),  
-        field(model, 'Aina ya simu'),  
-        field(price, 'Bei ambayo mteja atalipa (TSh)', number: true),  
-        field(deposit, 'Kianzio (TSh)', number: true),  
-        const Text('Bei ya kununulia simu haihitajiki kwenye kipengele hiki.',  
-            style: TextStyle(fontSize: 12, color: brandRed)),  
-      ])),  
-    )),  
-    actions: [  
-      TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Ghairi')),  
-      FilledButton(onPressed: () {  
-        if (!formKey.currentState!.validate()) return;  
-        final total = double.parse(price.text);  
-        final first = double.parse(deposit.text);  
-        if (first > total) {  
-          showMessage(context, 'Kianzio hakiwezi kuzidi bei ya mteja.');  
-          return;  
-        }  
-        Navigator.pop(ctx, LoanRecord(  
-          customer: Customer(name: name.text.trim(), phone: phone.text.trim()),  
-          phoneModel: model.text.trim(),  
-          agreedPrice: total,  
-          deposit: first,  
-        ));  
-      }, child: const Text('Hifadhi')),  
-    ],  
-  ),  
-);  
-if (loan != null) widget.store.addLoan(loan);
-
-}
-
-Future<void> _recordPayment(LoanRecord loan) async {
-final controller = TextEditingController();
-final amount = await showDialog<double>(
-context: context,
-builder: (ctx) => AlertDialog(
-title: const Text('Rekodi malipo'),
-content: field(controller, 'Kiasi kilicholipwa (TSh)', number: true),
-actions: [
-TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Ghairi')),
-FilledButton(onPressed: () {
-final value = double.tryParse(controller.text.trim());
-if (value == null || value <= 0 || value > loan.balance) {
-showMessage(context, 'Weka kiasi sahihi kisichozidi salio.');
-return;
-}
-Navigator.pop(ctx, value);
-}, child: const Text('Hifadhi malipo')),
-],
-),
-);
-if (amount != null) widget.store.addLoanPayment(loan, amount);
 }
 }
 
