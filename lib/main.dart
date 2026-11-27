@@ -1086,7 +1086,6 @@ reportCard('Jumla ya mauzo yaliyorekodiwa', money(store.totalSales), Icons.point
 reportCard('Aina za bidhaa', '${store.products.length}', Icons.inventory_2),
 reportCard('Jumla ya stock iliyopo', '${store.products.fold<int>(0, (sum, p) => sum + p.quantity)}', Icons.warehouse),
 reportCard('Wateja', '${store.customers.length}', Icons.people),
-reportCard('Mikopo ya simu', '${store.loans.length}', Icons.account_balance_wallet),
 reportCard('Instalment', '${store.instalments.length}', Icons.payments),
 const Padding(
 padding: EdgeInsets.only(top: 12),
