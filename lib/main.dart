@@ -315,7 +315,7 @@ class _HomeScreenState extends State<HomeScreen> {
     ];
 
     return Scaffold(
-      appBar: AppBar(title: const Text('RATRONICS')),
+      appBar: AppBar(title: const Text('RAMSO GROUP')),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
