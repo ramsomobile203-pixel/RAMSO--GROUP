@@ -323,7 +323,7 @@ class _HomeScreenState extends State<HomeScreen> {
           const Icon(Icons.business, size: 66, color: brandRed),
           const SizedBox(height: 8),
           const Text(
-            'KARIBU RATRONICS',
+            'KARIBU RAMSO GROUP',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 25, fontWeight: FontWeight.bold),
           ),
