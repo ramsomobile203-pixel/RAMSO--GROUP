@@ -134,14 +134,40 @@ class Product {
 
 class Customer {
   Customer({required this.name, required this.phone});
+
   final String name;
   final String phone;
+
+  Map<String, dynamic> toJson() => {
+        'name': name,
+        'phone': phone,
+      };
+
+  factory Customer.fromJson(Map<String, dynamic> json) {
+    return Customer(
+      name: json['name'] as String,
+      phone: json['phone'] as String,
+    );
+  }
 }
 
 class PaymentRecord {
   PaymentRecord({required this.amount, required this.date});
+
   final double amount;
   final DateTime date;
+
+  Map<String, dynamic> toJson() => {
+        'amount': amount,
+        'date': date.toIso8601String(),
+      };
+
+  factory PaymentRecord.fromJson(Map<String, dynamic> json) {
+    return PaymentRecord(
+      amount: (json['amount'] as num).toDouble(),
+      date: DateTime.parse(json['date'] as String),
+    );
+  }
 }
 
 class InstalmentRecord {
@@ -161,6 +187,42 @@ class InstalmentRecord {
   double balance;
   bool handedOver = false;
   final List<PaymentRecord> payments = [];
+
+  Map<String, dynamic> toJson() => {
+        'customer': customer.toJson(),
+        'phoneModel': phoneModel,
+        'totalPrice': totalPrice,
+        'deposit': deposit,
+        'months': months,
+        'balance': balance,
+        'handedOver': handedOver,
+        'payments': payments.map((p) => p.toJson()).toList(),
+      };
+
+  factory InstalmentRecord.fromJson(Map<String, dynamic> json) {
+    final record = InstalmentRecord(
+      customer: Customer.fromJson(
+        Map<String, dynamic>.from(json['customer'] as Map),
+      ),
+      phoneModel: json['phoneModel'] as String,
+      totalPrice: (json['totalPrice'] as num).toDouble(),
+      deposit: (json['deposit'] as num).toDouble(),
+      months: (json['months'] as num).toInt(),
+    );
+
+    record.balance = (json['balance'] as num).toDouble();
+    record.handedOver = json['handedOver'] as bool? ?? false;
+
+    record.payments.addAll(
+      (json['payments'] as List? ?? []).map(
+        (item) => PaymentRecord.fromJson(
+          Map<String, dynamic>.from(item as Map),
+        ),
+      ),
+    );
+
+    return record;
+  }
 }
 
 class SalesRecord {
@@ -175,7 +237,24 @@ class SalesRecord {
   final int quantity;
   final double unitPrice;
   final String customerName;
+
   double get total => quantity * unitPrice;
+
+  Map<String, dynamic> toJson() => {
+        'productName': productName,
+        'quantity': quantity,
+        'unitPrice': unitPrice,
+        'customerName': customerName,
+      };
+
+  factory SalesRecord.fromJson(Map<String, dynamic> json) {
+    return SalesRecord(
+      productName: json['productName'] as String,
+      quantity: (json['quantity'] as num).toInt(),
+      unitPrice: (json['unitPrice'] as num).toDouble(),
+      customerName: json['customerName'] as String,
+    );
+  }
 }
 
 class BusinessStore extends ChangeNotifier {
@@ -185,72 +264,134 @@ class BusinessStore extends ChangeNotifier {
   final List<SalesRecord> sales = [];
 
   static const String _productsKey = 'ratronics_products';
+  static const String _customersKey = 'ramso_customers';
+  static const String _instalmentsKey = 'ramso_instalments';
+  static const String _salesKey = 'ramso_sales';
+
+  List<dynamic> _decodeList(String? saved) {
+    if (saved == null) return [];
+    final decoded = jsonDecode(saved);
+    return decoded is List ? decoded : [];
+  }
 
   Future<void> loadProducts() async {
     final prefs = await SharedPreferences.getInstance();
-    final saved = prefs.getString(_productsKey);
 
-    if (saved != null) {
-      final List<dynamic> decoded = jsonDecode(saved);
-      products
-        ..clear()
-        ..addAll(
-          decoded.map(
-            (item) => Product.fromJson(
-              Map<String, dynamic>.from(item as Map),
-            ),
+    products
+      ..clear()
+      ..addAll(
+        _decodeList(prefs.getString(_productsKey)).map(
+          (item) => Product.fromJson(
+            Map<String, dynamic>.from(item as Map),
           ),
-        );
-      notifyListeners();
-    }
+        ),
+      );
+
+    customers
+      ..clear()
+      ..addAll(
+        _decodeList(prefs.getString(_customersKey)).map(
+          (item) => Customer.fromJson(
+            Map<String, dynamic>.from(item as Map),
+          ),
+        ),
+      );
+
+    instalments
+      ..clear()
+      ..addAll(
+        _decodeList(prefs.getString(_instalmentsKey)).map(
+          (item) => InstalmentRecord.fromJson(
+            Map<String, dynamic>.from(item as Map),
+          ),
+        ),
+      );
+
+    sales
+      ..clear()
+      ..addAll(
+        _decodeList(prefs.getString(_salesKey)).map(
+          (item) => SalesRecord.fromJson(
+            Map<String, dynamic>.from(item as Map),
+          ),
+        ),
+      );
+
+    notifyListeners();
   }
 
-  Future<void> _saveProducts() async {
+  Future<void> saveData() async {
     final prefs = await SharedPreferences.getInstance();
-    final encoded = jsonEncode(
-      products.map((product) => product.toJson()).toList(),
+
+    await prefs.setString(
+      _productsKey,
+      jsonEncode(products.map((p) => p.toJson()).toList()),
     );
-    await prefs.setString(_productsKey, encoded);
+
+    await prefs.setString(
+      _customersKey,
+      jsonEncode(customers.map((c) => c.toJson()).toList()),
+    );
+
+    await prefs.setString(
+      _instalmentsKey,
+      jsonEncode(instalments.map((i) => i.toJson()).toList()),
+    );
+
+    await prefs.setString(
+      _salesKey,
+      jsonEncode(sales.map((s) => s.toJson()).toList()),
+    );
   }
 
   Future<void> addProduct(Product product) async {
     products.add(product);
     notifyListeners();
-    await _saveProducts();
+    await saveData();
   }
 
-  void addCustomer(Customer customer) {
+  Future<void> addCustomer(Customer customer) async {
     customers.add(customer);
     notifyListeners();
-  }
-  
-  void addInstalment(InstalmentRecord instalment) {
-    instalments.add(instalment);
-    notifyListeners();
+    await saveData();
   }
 
-  void addSale(SalesRecord sale) {
+  Future<void> addInstalment(InstalmentRecord instalment) async {
+    instalments.add(instalment);
+    notifyListeners();
+    await saveData();
+  }
+
+  Future<void> addSale(SalesRecord sale) async {
     final product = products.firstWhere(
       (p) => p.name == sale.productName,
     );
+
     product.quantity -= sale.quantity;
     sales.add(sale);
+
     notifyListeners();
+    await saveData();
   }
-  
-  void addInstalmentPayment(InstalmentRecord item, double amount) {
+
+  Future<void> addInstalmentPayment(
+    InstalmentRecord item,
+    double amount,
+  ) async {
     item.balance =
         (item.balance - amount).clamp(0, double.infinity).toDouble();
+
     item.payments.add(
       PaymentRecord(amount: amount, date: DateTime.now()),
     );
+
     notifyListeners();
+    await saveData();
   }
 
   double get totalSales =>
       sales.fold(0, (sum, item) => sum + item.total);
 }
-
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -261,11 +402,23 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final BusinessStore store = BusinessStore();
+  
+  bool _isLoading = true;
 
-  @override
-  void initState() {
-    super.initState();
-    store.loadProducts();
+@override
+void initState() {
+  super.initState();
+  _loadData();
+}
+  
+  Future<void> _loadData() async {
+  await store.loadProducts();
+
+  if (mounted) {
+    setState(() {
+      _isLoading = false;
+    });
+  }
   }
   
   @override
@@ -276,6 +429,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (_isLoading) {
+  return const Scaffold(
+    body: Center(
+      child: CircularProgressIndicator(),
+    ),
+  );
+    }
+    
     final departments = [
       _Department('RAMSO MOBILE SHOP', 'Simu, stock, mauzo na malipo', Icons.phone_android),
       _Department('RAMSO DIGITAL', 'Huduma za kidijitali', Icons.devices),
@@ -340,7 +501,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           const SizedBox(height: 12),
           const Text(
-            'Toleo la mwanzo: taarifa huhifadhiwa kwa muda wakati app iko wazi.',
+           'Taarifa huhifadhiwa kwenye kifaa hiki.' 
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 12, color: Colors.grey),
           ),
@@ -798,7 +959,7 @@ class _CustomersScreenState extends State<CustomersScreen> {
         ],
       ),
     );
-    if (customer != null) widget.store.addCustomer(customer);
+    if (customer != null) await widget.store.addCustomer(customer);
   }
 }
 
@@ -898,7 +1059,7 @@ final sale = await showDialog<SalesRecord>(
     ),  
   ),  
 );  
-if (sale != null) widget.store.addSale(sale);
+if (sale != null) await widget.store.addSale(sale);
 
 }
 }
@@ -1022,7 +1183,7 @@ final item = await showDialog<InstalmentRecord>(
     ],  
   ),  
 );  
-if (item != null) widget.store.addInstalment(item);
+if (item != null) await widget.store.addInstalment(item);
 
 }
 
@@ -1046,7 +1207,7 @@ Navigator.pop(ctx, value);
 ],
 ),
 );
-if (amount != null) widget.store.addInstalmentPayment(item, amount);
+if (amount != null) await widget.store.addInstalmentPayment(item, amount);
 }
 
 Future<void> _handover(InstalmentRecord item) async {
@@ -1062,13 +1223,15 @@ FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Thibi
 ),
 );
 if (confirmed == true && item.balance <= 0) {
-setState(() => item.handedOver = true);
-widget.store.notifyListeners();
-if (mounted) showMessage(context, 'Makabidhiano yamerekodiwa.');
-}
-}
-}
+  item.handedOver = true;
+  await widget.store.saveData();
+  widget.store.notifyListeners();
 
+  if (mounted) {
+    showMessage(context, 'Makabidhiano yamerekodiwa.');
+  }
+}
+  
 class ReportsScreen extends StatelessWidget {
 const ReportsScreen({super.key, required this.store});
 final BusinessStore store;
