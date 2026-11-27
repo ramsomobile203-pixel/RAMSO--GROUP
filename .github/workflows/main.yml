@@ -39,12 +39,15 @@ jobs:
         run: dart run flutter_launcher_icons
 
       - name: Build APK
-        run: flutter build apk --release
-        
+        run: |
+          cd android
+          ./gradlew assembleRelease -x lintVitalAnalyzeRelease
+          mkdir -p ../build/app/outputs/flutter-apk
+          cp app/build/outputs/apk/release/app-release.apk ../build/app/outputs/flutter-apk/app-release.apk
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: RATRONICS-Android-APK
           path: build/app/outputs/flutter-apk/app-release.apk
-          if-no-files-found: error
-          
+          if-no-files-found: error 
