@@ -31,6 +31,13 @@ jobs:
 
       - name: Prepare Android project
         run: flutter create --platforms=android .
+      - name: Check Android Package Name
+        run: |
+          if [ -f android/app/build.gradle.kts ]; then
+            grep -E 'applicationId|namespace' android/app/build.gradle.kts
+          else
+            grep -E 'applicationId|namespace' android/app/build.gradle
+          fi
 
       - name: Get dependencies
         run: flutter pub get
