@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "759052514557",
+    "project_id": "ramso-group-a9d37",
+    "storage_bucket": "ramso-group-a9d37.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:759052514557:android:3e4c0602d562ac859ffa94",
+        "android_client_info": {
+          "package_name": "com.ramso.ramso_group"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAP1KSXhXc9BobKuntLe_PZtz7w31plAao"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
