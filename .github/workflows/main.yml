@@ -30,7 +30,7 @@ jobs:
         run: flutter doctor -v
 
       - name: Prepare Android project
-        run: flutter create --platforms=android .
+        run: flutter create --platforms=android --org com.ramso .
       - name: Check Android Package Name
         run: |
           if [ -f android/app/build.gradle.kts ]; then
