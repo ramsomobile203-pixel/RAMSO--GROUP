@@ -501,7 +501,7 @@ void initState() {
           ),
           const SizedBox(height: 12),
           const Text(
-           'Taarifa huhifadhiwa kwenye kifaa hiki.' 
+           'Taarifa huhifadhiwa kwenye kifaa hiki.',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 12, color: Colors.grey),
           ),
@@ -1065,173 +1065,276 @@ if (sale != null) await widget.store.addSale(sale);
 }
 
 class InstalmentsScreen extends StatefulWidget {
-const InstalmentsScreen({super.key, required this.store});
-final BusinessStore store;
+  const InstalmentsScreen({super.key, required this.store});
+  final BusinessStore store;
 
-@override
-State<InstalmentsScreen> createState() => _InstalmentsScreenState();
+  @override
+  State<InstalmentsScreen> createState() => _InstalmentsScreenState();
 }
 
 class _InstalmentsScreenState extends State<InstalmentsScreen> {
-@override
-Widget build(BuildContext context) {
-return Scaffold(
-appBar: AppBar(title: const Text('Phone Instalment')),
-floatingActionButton: FloatingActionButton.extended(
-backgroundColor: brandRed,
-foregroundColor: Colors.white,
-onPressed: _addInstalment,
-icon: const Icon(Icons.add),
-label: const Text('Sajili instalment'),
-),
-body: AnimatedBuilder(
-animation: widget.store,
-builder: (context, _) => widget.store.instalments.isEmpty
-? const EmptyState(icon: Icons.payments, text: 'Bado hakuna wateja wa instalment.')
-: ListView.builder(
-padding: const EdgeInsets.fromLTRB(12, 12, 12, 90),
-itemCount: widget.store.instalments.length,
-itemBuilder: (context, i) {
-final item = widget.store.instalments[i];
-final paid = item.balance <= 0;
-return Card(
-child: Padding(
-padding: const EdgeInsets.all(8),
-child: Column(
-children: [
-ListTile(
-title: Text('${item.customer.name} • ${item.phoneModel}',
-style: const TextStyle(fontWeight: FontWeight.bold)),
-subtitle: Text(
-'Bei ya mteja: ${money(item.totalPrice)}\nSalio: ${money(item.balance)} • Muda: miezi ${item.months}\nMalipo: ${paid ? 'Yamekamilika' : 'Anaendelea'}\nSimu: ${item.handedOver ? 'Imekabidhiwa' : 'Bado haijakabidhiwa'}',
-),
-isThreeLine: true,
-),
-Wrap(
-spacing: 8,
-children: [
-OutlinedButton.icon(
-onPressed: paid ? null : () => _recordPayment(item),
-icon: const Icon(Icons.add_card),
-label: const Text('Rekodi malipo'),
-),
-FilledButton.icon(
-onPressed: paid && !item.handedOver
-? () => _handover(item)
-: null,
-icon: const Icon(Icons.local_shipping),
-label: const Text('Kamilisha makabidhiano'),
-),
-],
-),
-const SizedBox(height: 8),
-],
-),
-),
-);
-},
-),
-),
-);
-}
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Phone Instalment')),
+      floatingActionButton: FloatingActionButton.extended(
+        backgroundColor: brandRed,
+        foregroundColor: Colors.white,
+        onPressed: _addInstalment,
+        icon: const Icon(Icons.add),
+        label: const Text('Sajili instalment'),
+      ),
+      body: AnimatedBuilder(
+        animation: widget.store,
+        builder: (context, _) {
+          if (widget.store.instalments.isEmpty) {
+            return const EmptyState(
+              icon: Icons.payments,
+              text: 'Bado hakuna wateja wa instalment.',
+            );
+          }
 
-Future<void> _addInstalment() async {
-final formKey = GlobalKey<FormState>();
-final name = TextEditingController();
-final phone = TextEditingController();
-final model = TextEditingController();
-final price = TextEditingController();
-final deposit = TextEditingController(text: '0');
-final months = TextEditingController(text: '3');
+          return ListView.builder(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 90),
+            itemCount: widget.store.instalments.length,
+            itemBuilder: (context, i) {
+              final item = widget.store.instalments[i];
+              final paid = item.balance <= 0;
 
-final item = await showDialog<InstalmentRecord>(  
-  context: context,  
-  builder: (ctx) => AlertDialog(  
-    title: const Text('Sajili Phone Instalment'),  
-    content: SizedBox(width: 420, child: Form(  
-      key: formKey,  
-      child: SingleChildScrollView(child: Column(mainAxisSize: MainAxisSize.min, children: [  
-        field(name, 'Jina la mteja'),  
-        field(phone, 'Namba ya simu'),  
-        field(model, 'Aina ya simu anayochagua'),  
-        field(price, 'Bei ya mteja kulipa (TSh)', number: true),  
-        field(deposit, 'Kianzio (TSh)', number: true),  
-        field(months, 'Muda wa malipo kwa miezi', number: true),  
-        const Text('Simu itakabidhiwa tu baada ya salio kufika TSh 0.',  
-            style: TextStyle(fontSize: 12, color: brandRed)),  
-      ])),  
-    )),  
-    actions: [  
-      TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Ghairi')),  
-      FilledButton(onPressed: () {  
-        if (!formKey.currentState!.validate()) return;  
-        final total = double.parse(price.text);  
-        final first = double.parse(deposit.text);  
-        final duration = int.tryParse(months.text) ?? 0;  
-        if (first > total || duration < 1) {  
-          showMessage(context, 'Kianzio au muda si sahihi.');  
-          return;  
-        }  
-        Navigator.pop(ctx, InstalmentRecord(  
-          customer: Customer(name: name.text.trim(), phone: phone.text.trim()),  
-          phoneModel: model.text.trim(),  
-          totalPrice: total,  
-          deposit: first,  
-          months: duration,  
-        ));  
-      }, child: const Text('Hifadhi')),  
-    ],  
-  ),  
-);  
-if (item != null) await widget.store.addInstalment(item);
+              return Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(8),
+                  child: Column(
+                    children: [
+                      ListTile(
+                        title: Text(
+                          '${item.customer.name} • ${item.phoneModel}',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        subtitle: Text(
+                          'Simu: ${item.customer.phone}\n'
+                          'Bei: ${money(item.totalPrice)}\n'
+                          'Kianzio: ${money(item.deposit)}\n'
+                          'Salio: ${money(item.balance)}\n'
+                          'Muda: miezi ${item.months}\n'
+                          'Malipo: ${paid ? 'Yamekamilika' : 'Anaendelea'}\n'
+                          'Makabidhiano: ${item.handedOver ? 'Imekabidhiwa' : 'Bado'}',
+                        ),
+                        isThreeLine: true,
+                      ),
+                      if (item.payments.isNotEmpty)
+                        ExpansionTile(
+                          title: const Text('Historia ya malipo'),
+                          children: item.payments.map((payment) {
+                            return ListTile(
+                              dense: true,
+                              title: Text(money(payment.amount)),
+                              subtitle: Text(
+                                '${payment.date.day}/${payment.date.month}/${payment.date.year}',
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                      Wrap(
+                        spacing: 8,
+                        children: [
+                          OutlinedButton.icon(
+                            onPressed: paid
+                                ? null
+                                : () => _recordPayment(item),
+                            icon: const Icon(Icons.add_card),
+                            label: const Text('Rekodi malipo'),
+                          ),
+                          FilledButton.icon(
+                            onPressed: paid && !item.handedOver
+                                ? () => _handover(item)
+                                : null,
+                            icon: const Icon(Icons.local_shipping),
+                            label: const Text('Kamilisha makabidhiano'),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                    ],
+                  ),
+                ),
+              );
+            },
+          );
+        },
+      ),
+    );
+  }
 
-}
+  Future<void> _addInstalment() async {
+    final formKey = GlobalKey<FormState>();
+    final name = TextEditingController();
+    final phone = TextEditingController();
+    final model = TextEditingController();
+    final price = TextEditingController();
+    final deposit = TextEditingController(text: '0');
+    final months = TextEditingController(text: '3');
 
-Future<void> _recordPayment(InstalmentRecord item) async {
-final controller = TextEditingController();
-final amount = await showDialog<double>(
-context: context,
-builder: (ctx) => AlertDialog(
-title: const Text('Rekodi instalment payment'),
-content: field(controller, 'Kiasi kilicholipwa (TSh)', number: true),
-actions: [
-TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Ghairi')),
-FilledButton(onPressed: () {
-final value = double.tryParse(controller.text.trim());
-if (value == null || value <= 0 || value > item.balance) {
-showMessage(context, 'Weka kiasi sahihi kisichozidi salio.');
-return;
-}
-Navigator.pop(ctx, value);
-}, child: const Text('Hifadhi malipo')),
-],
-),
-);
-if (amount != null) await widget.store.addInstalmentPayment(item, amount);
-}
+    final item = await showDialog<InstalmentRecord>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Sajili instalment'),
+        content: SizedBox(
+          width: 420,
+          child: Form(
+            key: formKey,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  field(name, 'Jina la mteja'),
+                  const SizedBox(height: 10),
+                  field(phone, 'Namba ya simu', number: true),
+                  const SizedBox(height: 10),
+                  field(model, 'Modeli ya simu'),
+                  const SizedBox(height: 10),
+                  field(price, 'Bei ya simu (TSh)', number: true),
+                  const SizedBox(height: 10),
+                  field(deposit, 'Kianzio (TSh)', number: true),
+                  const SizedBox(height: 10),
+                  field(months, 'Muda wa miezi', number: true),
+                ],
+              ),
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Ghairi'),
+          ),
+          FilledButton(
+            onPressed: () {
+              if (!formKey.currentState!.validate()) return;
 
-Future<void> _handover(InstalmentRecord item) async {
-final confirmed = await showDialog<bool>(
-context: context,
-builder: (ctx) => AlertDialog(
-title: const Text('Thibitisha makabidhiano'),
-content: Text('Malipo yamekamilika. Unathibitisha kuwa simu ya ${item.phoneModel} imekabidhiwa/kutumwa kwa ${item.customer.name}?'),
-actions: [
-TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Bado')),
-FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Thibitisha')),
-],
-),
-);
-if (confirmed == true && item.balance <= 0) {
-  item.handedOver = true;
-  await widget.store.saveData();
-  widget.store.notifyListeners();
+              final total = double.tryParse(price.text.trim()) ?? 0;
+              final firstPayment =
+                  double.tryParse(deposit.text.trim()) ?? 0;
+              final period = int.tryParse(months.text.trim()) ?? 0;
 
-  if (mounted) {
-    showMessage(context, 'Makabidhiano yamerekodiwa.');
+              if (total <= 0 ||
+                  firstPayment < 0 ||
+                  firstPayment > total ||
+                  period <= 0) {
+                showMessage(
+                  context,
+                  'Weka bei, kianzio na muda sahihi.',
+                );
+                return;
+              }
+
+              Navigator.pop(
+                ctx,
+                InstalmentRecord(
+                  customer: Customer(
+                    name: name.text.trim(),
+                    phone: phone.text.trim(),
+                  ),
+                  phoneModel: model.text.trim(),
+                  totalPrice: total,
+                  deposit: firstPayment,
+                  months: period,
+                ),
+              );
+            },
+            child: const Text('Hifadhi'),
+          ),
+        ],
+      ),
+    );
+
+    if (item != null) {
+      await widget.store.addInstalment(item);
+    }
+  }
+
+  Future<void> _recordPayment(InstalmentRecord item) async {
+    final controller = TextEditingController();
+
+    final amount = await showDialog<double>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Rekodi malipo'),
+        content: field(
+          controller,
+          'Kiasi kilicholipwa (TSh)',
+          number: true,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Ghairi'),
+          ),
+          FilledButton(
+            onPressed: () {
+              final value =
+                  double.tryParse(controller.text.trim());
+
+              if (value == null ||
+                  value <= 0 ||
+                  value > item.balance) {
+                showMessage(
+                  context,
+                  'Weka kiasi sahihi kisichozidi salio.',
+                );
+                return;
+              }
+
+              Navigator.pop(ctx, value);
+            },
+            child: const Text('Hifadhi malipo'),
+          ),
+        ],
+      ),
+    );
+
+    if (amount != null) {
+      await widget.store.addInstalmentPayment(item, amount);
+    }
+  }
+
+  Future<void> _handover(InstalmentRecord item) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Thibitisha makabidhiano'),
+        content: Text(
+          'Malipo yamekamilika. Unathibitisha kuwa simu ya '
+          '${item.phoneModel} imekabidhiwa kwa '
+          '${item.customer.name}?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Bado'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Thibitisha'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true && item.balance <= 0) {
+      item.handedOver = true;
+      await widget.store.saveData();
+      widget.store.notifyListeners();
+
+      if (mounted) {
+        showMessage(context, 'Makabidhiano yamerekodiwa.');
+      }
+    }
   }
 }
-  
+
 class ReportsScreen extends StatelessWidget {
 const ReportsScreen({super.key, required this.store});
 final BusinessStore store;
