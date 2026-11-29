@@ -129,7 +129,7 @@ class AuthGate extends StatelessWidget {
         }
 
        if (user.email == platformOwnerEmail) {
-         return const HomeScreen();
+         return const PlatformOwnerDashboard();
        }
 
         return StreamBuilder<DocumentSnapshot>(
@@ -1061,6 +1061,103 @@ void initState() {
            'Taarifa huhifadhiwa kwenye kifaa hiki.',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 12, color: Colors.grey),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class PlatformOwnerDashboard extends StatelessWidget {
+  const PlatformOwnerDashboard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final metrics = [
+      'Biashara zilizojiunga',
+      'Wateja wote',
+      'Mauzo ya jumla',
+      'Oda zote',
+      'Biashara zinazosubiri idhini',
+      'Biashara zilizosimamishwa',
+      'Idadi ya wafanyakazi',
+      'Mapato ya RAMSO GROUP',
+    ];
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('PLATFORM OWNER'),
+        backgroundColor: brandRed,
+      ),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          const Text(
+            'KARIBU RAMSO GROUP',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 23,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            'Platform Owner Dashboard',
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 24),
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: metrics.length,
+            gridDelegate:
+                const SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 2,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+              childAspectRatio: 1.25,
+            ),
+            itemBuilder: (context, index) {
+              return Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(12),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        metrics[index],
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      const Text(
+                        '—',
+                        style: TextStyle(
+                          fontSize: 25,
+                          color: brandRed,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: 20),
+          ElevatedButton.icon(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const HomeScreen(),
+                ),
+              );
+            },
+            icon: const Icon(Icons.business),
+            label: const Text('FUNGUA VITENGO VYA RAMSO'),
           ),
         ],
       ),
