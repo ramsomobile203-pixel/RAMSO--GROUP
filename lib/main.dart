@@ -1086,9 +1086,129 @@ class PlatformOwnerDashboard extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('PLATFORM OWNER'),
-        backgroundColor: brandRed,
+  title: const Text('RAMSO GROUP'),
+  backgroundColor: brandRed,
+  leading: Builder(
+    builder: (context) => IconButton(
+      icon: const Icon(Icons.menu),
+      onPressed: () {
+        Scaffold.of(context).openDrawer();
+      },
+    ),
+  ),
+),
+drawer: Drawer(
+  child: ListView(
+    padding: EdgeInsets.zero,
+    children: [
+      DrawerHeader(
+        decoration: const BoxDecoration(
+          color: brandRed,
+        ),
+        child: const Text(
+          'RAMSO GROUP\nPLATFORM OWNER',
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
       ),
+      ListTile(
+        leading: const Icon(Icons.dashboard),
+        title: const Text('Dashboard'),
+        onTap: () {
+          Navigator.pop(context);
+       },
+     ),
+      ListTile(
+        leading: const Icon(Icons.business_center),
+        title: const Text('All Businesses'),
+       onTap: () {
+         Navigator.pop(context);
+         Navigator.push(
+           context,
+           MaterialPageRoute(
+             builder: (_) => const AllBusinessesScreen(),
+          ),
+        );
+      },
+    ),
+      ListTile(
+        leading: const Icon(Icons.approval),
+        title: const Text('Registration Approvals'),
+        onTap: () {
+          Navigator.pop(context);
+          // Ukurasa wa idhini tutajenga hatua inayofuata.
+        },
+      ),
+       ListTile(
+         leading: const Icon(Icons.people),
+         title: const Text('User Management'),
+         onTap: () {
+           Navigator.pop(context);
+          // Ukurasa wa User Management tutajenga baadaye.
+         },
+      ), 
+     ListTile(
+       leading: const Icon(Icons.account_tree),
+       title: const Text('Department Management'),
+       onTap: () {
+         Navigator.pop(context);
+        // Ukurasa wa Department Management tutajenga baadaye.
+      },
+    ), 
+      ListTile(
+        leading: const Icon(Icons.analytics),
+        title: const Text('Platform Analytics'),
+        onTap: () {
+          Navigator.pop(context);
+          // Ukurasa wa Platform Analytics tutajenga baadaye.
+       },
+     ),
+      ListTile(
+        leading: const Icon(Icons.account_balance),
+        title: const Text('Financial Summary'),
+        onTap: () {
+          Navigator.pop(context);
+         // Ukurasa wa Financial Summary tutajenga baadaye.
+       },
+     ), 
+      ListTile(
+        leading: const Icon(Icons.settings),
+        title: const Text('Settings'),
+        onTap: () {
+          Navigator.pop(context);
+          // Ukurasa wa Settings tutajenga baadaye.
+       },
+     ),
+      ListTile(
+        leading: const Icon(Icons.info),
+        title: const Text('About Us'),
+        onTap: () {
+          Navigator.pop(context);
+          // Ukurasa wa About Us tutajenga baadaye.
+       },
+     ),
+      ListTile(
+        leading: const Icon(Icons.support_agent),
+        title: const Text('Support Center'),
+        onTap: () {
+          Navigator.pop(context);
+         // Ukurasa wa Support Center tutajenga baadaye.
+       },
+     ),
+      ListTile(
+        leading: const Icon(Icons.logout),
+        title: const Text('Logout'),
+        onTap: () async {
+          Navigator.pop(context);
+          await FirebaseAuth.instance.signOut();
+        },
+      ),
+    ],
+  ),
+),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
