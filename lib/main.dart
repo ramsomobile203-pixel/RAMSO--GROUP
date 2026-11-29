@@ -20,6 +20,7 @@ enum UserRole {
   platformOwner,
   businessAdmin,
   employee,
+  customer,
 }
 
 const String platformOwnerEmail = 'ramsomobile203@gmail.com';
@@ -124,8 +125,12 @@ class AuthGate extends StatelessWidget {
         final user = authSnapshot.data;
 
         if (user == null) {
-          return const LoginScreen();
+           return const LoginScreen();
         }
+
+       if (user.email == platformOwnerEmail) {
+         return const HomeScreen();
+       }
 
         return StreamBuilder<DocumentSnapshot>(
           stream: FirebaseFirestore.instance
@@ -142,11 +147,11 @@ class AuthGate extends StatelessWidget {
               );
             }
 
-            if (!requestSnapshot.hasData ||
-                !requestSnapshot.data!.exists) {
-              return const LoginScreen();
+           if (!requestSnapshot.hasData ||
+               !requestSnapshot.data!.exists) {
+             return const LoginScreen();
             }
-
+      
             final data = requestSnapshot.data!.data()
                 as Map<String, dynamic>;
             
