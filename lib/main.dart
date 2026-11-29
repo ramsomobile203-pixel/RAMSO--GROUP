@@ -84,13 +84,15 @@ class _SplashScreenState extends State<SplashScreen> {
           children: [
             Image.asset(
               'assets/ramso_logo.png',
-              width: 150,
-              height: 150,
+              width: 230,
+              height: 230,
               fit: BoxFit.contain,
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 100),
             const Text(
               'RAMSO GROUP',
+              maxLines: 1,
+              softWrap: false,
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 25,
