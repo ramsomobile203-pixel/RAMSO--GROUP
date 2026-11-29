@@ -1106,6 +1106,7 @@ class PlatformOwnerDashboard extends StatelessWidget {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 24),
+
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
@@ -1146,7 +1147,24 @@ class PlatformOwnerDashboard extends StatelessWidget {
               );
             },
           ),
+
           const SizedBox(height: 20),
+
+          ElevatedButton.icon(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => const AllBusinessesScreen(),
+                ),
+              );
+            },
+            icon: const Icon(Icons.business_center),
+            label: const Text('ALL BUSINESSES'),
+          ),
+
+          const SizedBox(height: 12),
+
           ElevatedButton.icon(
             onPressed: () {
               Navigator.push(
@@ -1160,6 +1178,74 @@ class PlatformOwnerDashboard extends StatelessWidget {
             label: const Text('FUNGUA VITENGO VYA RAMSO'),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class AllBusinessesScreen extends StatelessWidget {
+  const AllBusinessesScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('ALL BUSINESSES'),
+        backgroundColor: brandRed,
+      ),
+      body: StreamBuilder<QuerySnapshot>(
+        stream: FirebaseFirestore.instance
+            .collection('registrationRequests')
+            .snapshots(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState ==
+              ConnectionState.waiting) {
+            return const Center(
+              child: CircularProgressIndicator(),
+            );
+          }
+
+          if (snapshot.hasError) {
+            return const Center(
+              child: Text('Imeshindwa kupata biashara.'),
+            );
+          }
+
+          if (!snapshot.hasData ||
+              snapshot.data!.docs.isEmpty) {
+            return const Center(
+              child: Text('Hakuna biashara zilizosajiliwa bado.'),
+            );
+          }
+
+          final businesses = snapshot.data!.docs;
+
+          return ListView.builder(
+            itemCount: businesses.length,
+            itemBuilder: (context, index) {
+              final data =
+                  businesses[index].data() as Map<String, dynamic>;
+
+              return Card(
+                margin: const EdgeInsets.all(10),
+                child: ListTile(
+                  leading: const Icon(
+                    Icons.business,
+                    color: brandRed,
+                  ),
+                  title: Text(
+                    data['businessName'] ?? 'Biashara bila jina',
+                  ),
+                  subtitle: Text(
+                    'Mmiliki: ${data['ownerName'] ?? 'Haijatajwa'}\n'
+                    'Hali: ${data['status'] ?? 'Haijulikani'}',
+                  ),
+                  isThreeLine: true,
+                ),
+              );
+            },
+          );
+        },
       ),
     );
   }
