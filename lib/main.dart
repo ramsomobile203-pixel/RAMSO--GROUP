@@ -1076,7 +1076,7 @@ class PlatformOwnerDashboard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final metrics = [
-      'Biashara zilizojiunga',
+      'Biashara zilizoidhinishwa',
       'Wateja wote',
       'Mauzo ya jumla',
       'Oda zote',
@@ -1084,7 +1084,7 @@ class PlatformOwnerDashboard extends StatelessWidget {
       'Biashara zilizosimamishwa',
       'Idadi ya wafanyakazi',
       'Mapato ya RAMSO GROUP',
-    ];
+   ];
 
     return Scaffold(
       appBar: AppBar(
