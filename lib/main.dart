@@ -1277,7 +1277,7 @@ drawer: Drawer(
       }
 
     if (snapshot.hasError) {
-      return const Text('!');
+      return Text('${snapshot.error}');
     }
 
     if (snapshot.connectionState == ConnectionState.waiting) {
