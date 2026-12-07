@@ -1254,22 +1254,54 @@ drawer: Drawer(
                           fontWeight: FontWeight.bold,
                         ),
                       ),
-                      const SizedBox(height: 12),
-                      const Text(
-                        '—',
-                        style: TextStyle(
-                          fontSize: 25,
-                          color: brandRed,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
+           const SizedBox(height: 12),
+                      
+       StreamBuilder<QuerySnapshot>(
+          stream: FirebaseFirestore.instance
+               .collection('registrationRequests')
+               .where(
+                 'status',
+                isEqualTo: index == 0 ? 'approved' : 'pending',
+             )
+         .snapshots(),
+      builder: (context, snapshot) {
+        if (index != 0 && index != 4) {
+          return const Text(
+            '—',
+          style: TextStyle(
+            fontSize: 25,
+             color: brandRed,
+             fontWeight: FontWeight.bold,
+          ),
+        );
+      }
+
+    if (snapshot.hasError) {
+      return const Text('!');
+    }
+
+    if (snapshot.connectionState == ConnectionState.waiting) {
+      return const CircularProgressIndicator();
+    }
+
+    return Text(
+      '${snapshot.data!.docs.length}',
+      style: const TextStyle(
+        fontSize: 25,
+        color: brandRed,
+        fontWeight: FontWeight.bold,
+      ),
+    );
+  },
+),
+
+                     ],
                   ),
                 ),
               );
             },
           ),
-
+          
           const SizedBox(height: 20),
 
           ElevatedButton.icon(
