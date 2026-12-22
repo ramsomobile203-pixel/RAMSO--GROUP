@@ -159,6 +159,8 @@ class AuthGate extends StatelessWidget {
             
 if (data['status'] == 'approved') {
   return const HomeScreen();
+    businessId: user.uid,
+  );
 }
 
 return const PendingApprovalScreen();
@@ -817,6 +819,10 @@ class SalesRecord {
 }
 
 class BusinessStore extends ChangeNotifier {
+  BusinessStore({required this.businessId});
+
+  final String businessId;
+  
   final List<Product> products = [];
   final List<Customer> customers = [];
   final List<InstalmentRecord> instalments = [];
@@ -910,9 +916,15 @@ class BusinessStore extends ChangeNotifier {
   }
 
   Future<void> addCustomer(Customer customer) async {
-    customers.add(customer);
-    notifyListeners();
-    await saveData();
+  await FirebaseFirestore.instance
+      .collection('businesses')
+      .doc(businessId)
+      .collection('customers')
+      .add(customer.toJson());
+
+  customers.add(customer);
+  notifyListeners();
+  await saveData();
   }
 
   Future<void> addInstalment(InstalmentRecord instalment) async {
@@ -953,20 +965,26 @@ class BusinessStore extends ChangeNotifier {
 }
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  final String businessId;
+
+  const HomeScreen({
+    super.key,
+    required this.businessId,
+  });
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  final BusinessStore store = BusinessStore();
+  late final BusinessStore store;
   
   bool _isLoading = true;
 
 @override
 void initState() {
   super.initState();
+  store = BusinessStore(businessId: widget.businessId);
   _loadData();
 }
   
