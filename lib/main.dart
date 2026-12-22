@@ -158,9 +158,7 @@ class AuthGate extends StatelessWidget {
                 as Map<String, dynamic>;
             
 if (data['status'] == 'approved') {
-  return const HomeScreen();
-    businessId: user.uid,
-  );
+  return HomeScreen(businessId: user.uid);
 }
 
 return const PendingApprovalScreen();
