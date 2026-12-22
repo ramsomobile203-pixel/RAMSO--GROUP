@@ -1322,31 +1322,21 @@ drawer: Drawer(
 
           ElevatedButton.icon(
             onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const AllBusinessesScreen(),
-                ),
-              );
-            },
-            icon: const Icon(Icons.business_center),
-            label: const Text('ALL BUSINESSES'),
-          ),
+              final businessId =
+                  FirebaseAuth.instance.currentUser!.uid;
 
-          const SizedBox(height: 12),
-
-          ElevatedButton.icon(
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => const HomeScreen(),
+             Navigator.push(
+               context,
+               MaterialPageRoute(
+                 builder: (_) => HomeScreen(
+                   businessId: businessId,
                 ),
-              );
-            },
-            icon: const Icon(Icons.business),
-            label: const Text('FUNGUA VITENGO VYA RAMSO'),
-          ),
+             ),
+          );
+       },
+       icon: const Icon(Icons.business),
+       label: const Text('FUNGUA VITENGO VYA RAMSO'),
+     ),
         ],
       ),
     );
